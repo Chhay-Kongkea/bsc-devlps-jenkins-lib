@@ -6,7 +6,6 @@ def call(Map config = [:]){
     if(!imageName){
         error "Docker Image Name is Required!!! ❌" 
     }
-
     // if the dockerfile doesn't exist , we create one for them 
     if(!fileExists(dockerfile) && template){
         def content = libraryResource("docker/${template}")
