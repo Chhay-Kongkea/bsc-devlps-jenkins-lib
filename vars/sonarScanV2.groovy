@@ -1,10 +1,7 @@
 // Filename: sonarScanV2.groovy
 def call(Map config = [:]){
-    def name=config.name 
-    def key=config.key 
-    def version = config.version 
+    def key=config.key  
     def command = config.command 
-
     if(!key || !command ){
         error "Sonarqube need project key and command to work! "
     }
@@ -17,8 +14,7 @@ def call(Map config = [:]){
                         sh """
                         ${command}
                         """   
-                            
-                            }
+              }
                 }
         }
 }
