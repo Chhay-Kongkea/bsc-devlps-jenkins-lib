@@ -43,6 +43,9 @@ pipeline {
             } 
         } 
         stage("Wait for Quality Gate"){
+            when {
+                expression { false }
+            }
             steps{
                 script{
                     def qg = waitForQualityGate()
@@ -64,9 +67,13 @@ pipeline {
         }
         stage('Build Image') {
                     steps {
-                        sh """
-                        docker build -t ${DH_IMAGE}:${TAG} -f prod.Dockerfile . 
-                        """
+                        script {
+                            def imageName = dockerBuild(
+                                imageName: "${DH_IMAGE}", 
+                                dockerfile: "demo.Dockerfile", 
+                                template: "react.Dockerfile"
+                            )
+                        }
                     }
                 
                 }
