@@ -16,14 +16,32 @@ pipeline {
             }
         }
 
+        stage('Sonarqube Scan V2'){
+             environment {
+                scannerHome= tool 'sonar-scanner' 
+            }
+
+            steps{
+                script{
+                    def key = "reactjs-project"
+                    sonarScanV2(
+                        key: "$key", 
+                        command: "${scannerHome}/bin/sonar-scanner \
+                    -Dsonar.projectKey=${key} "
+                    )
+                }
+            } 
+        }
         stage('Sonarqube Scan '){
+            when { 
+                expression { false }
+            }
             steps{
                 script{
                     sonarScan("ReactProject","react-project","1.0.0")
                 }
             } 
-        }
-        
+        } 
         stage("Wait for Quality Gate"){
             steps{
                 script{
