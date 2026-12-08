@@ -5,6 +5,7 @@ def call(Map config = [:]){
     def projectName = config.name 
     script{
             dependencyCheck(
+                    nvdCredentialsId: "nvd-api-key",
                     additionalArguments: """
                         --project "${projectName}"
                         --scan .
