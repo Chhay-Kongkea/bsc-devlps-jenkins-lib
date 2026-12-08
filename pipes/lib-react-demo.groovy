@@ -2,6 +2,9 @@
 pipeline {
     agent any
 
+    tools {
+        nodejs 'node-v22'
+    }
     environment{
         DH_IMAGE="reactjs-special"
         TAG="v1.0.${env.BUILD_NUMBER}"
@@ -18,6 +21,7 @@ pipeline {
 
         stage("OWSAP Dependency Check"){
             steps{
+                sh "npm install "
                 script{
                     dependenciesCheck(
                         name: "${env.JOB_NAME}"
