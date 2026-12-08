@@ -21,9 +21,17 @@ def call(Map config = [:]){
                     odcInstallation: 'OWASP-Dependency-Check'
                 )
              dependencyCheckPublisher(
-                    pattern: 'dependency-check-report/dependency-check-report.xml',
+                    pattern: '**/dependency-check-report.xml',
                     failedTotalCritical: 1,
-                    failedTotalHigh: 1
+                    failedTotalHigh: 1, 
+                    stopBuild: true 
                 )
+            // Archive reports
+            archiveArtifacts(
+                artifacts: 'dependency-check-report/*',
+                allowEmptyArchive: false
+            )
+
+        echo 'Dependency-Check completed!'
     }
 }
