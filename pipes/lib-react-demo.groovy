@@ -16,6 +16,15 @@ pipeline {
             }
         }
 
+        stage("OWSAP Dependency Check"){
+            steps{
+                script{
+                    dependenciesCheck(
+                        name: "${env.JOB_NAME}"
+                    )
+                }
+            }
+        }
         stage('Sonarqube Scan V2'){
              environment {
                 scannerHome= tool 'sonar-scanner' 
@@ -44,7 +53,7 @@ pipeline {
         } 
         stage("Wait for Quality Gate"){
             when {
-                expression { false }
+                expression { true  }
             }
             steps{
                 script{
