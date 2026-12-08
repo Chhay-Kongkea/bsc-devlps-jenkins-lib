@@ -72,9 +72,33 @@ pipeline {
         // }
 
 
+
 stage('Trivy Report') {
     steps {
         sh """
+            # Download the official Trivy HTML template
+            mkdir -p trivy-templates
+
+            curl -fsSL \
+            https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/html.tpl \
+            -o trivy-templates/html.tpl
+
+            # Generate HTML report
+            docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v trivy-cache:/root/.cache/ \
+            -v "\$PWD:/workspace" \
+            -w /workspace \
+            ${TRIVY_IMAGE} image \
+            --scanners vuln \
+            --severity ${TRIVY_SEVERITY} \
+            --ignore-unfixed \
+            --format template \
+            --template "@/workspace/trivy-templates/html.tpl" \
+            --output trivy-report.html \
+            ${FULL_IMAGE}
+
+            # Generate JSON report
             docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v trivy-cache:/root/.cache/ \
@@ -86,20 +110,6 @@ stage('Trivy Report') {
             --ignore-unfixed \
             --format json \
             --output trivy-report.json \
-            ${FULL_IMAGE}
-
-            docker run --rm \
-            -v /var/run/docker.sock:/var/run/docker.sock \
-            -v trivy-cache:/root/.cache/ \
-            -v "\$PWD:/workspace" \
-            -w /workspace \
-            ${TRIVY_IMAGE} image \
-            --scanners vuln \
-            --severity ${TRIVY_SEVERITY} \
-            --ignore-unfixed \
-            --format template \
-            --template '@contrib/html.tpl' \
-            --output trivy-report.html \
             ${FULL_IMAGE}
         """
 
@@ -119,6 +129,7 @@ stage('Trivy Report') {
         ])
     }
 }
+
 
     }
 }
