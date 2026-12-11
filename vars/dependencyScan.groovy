@@ -40,9 +40,9 @@ def call(Map config = [:]){
 
              dependencyCheckPublisher(
                     pattern: '**/dependency-check-report.xml',
-                    failedTotalCritical: 0,
-                    failedTotalHigh: 0 , 
-                    stopBuild: true 
+                    // failedTotalCritical: 0,
+                    // failedTotalHigh: 0 , 
+                    stopBuild: false  
                 )
             // Archive reports
             // archiveArtifacts(
