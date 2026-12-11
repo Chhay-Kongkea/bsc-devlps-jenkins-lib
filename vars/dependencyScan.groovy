@@ -14,7 +14,7 @@ def call(Map config = [:]) {
         "--exclude '${it}'"
     }.join('\n')
 
-
+    // Create report directory
     sh """
         mkdir -p '${reportDir}'
     """
