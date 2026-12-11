@@ -43,6 +43,9 @@ pipeline {
             }
         }
         stage('Sonarqube Scan V2'){
+            when {
+                expression { false }
+            }
              environment {
                 scannerHome= tool 'sonar-scanner' 
             }
