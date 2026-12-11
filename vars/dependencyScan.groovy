@@ -1,55 +1,53 @@
 
-// Function used for checking the project dependencies 
+// Function used for checking the project dependencies
 
-def call(Map config = [:]){
+def call(Map config = [:]) {
+
     def projectName = config.name ?: 'Application'
-    def scanPath = config.scanPath ?: '.' // current directory 
-    def reportDir= config.reportDir ?: 'dependency-check-report'
-    
-    // failOnCritical 
-    // failOnHigh 
- 
+    def scanPath = config.scanPath ?: '.'
+    def reportDir = config.reportDir ?: 'dependency-check-report'
 
-    // Exclude vs Include 
-    // Exclude : files or directory that will be skipped when scan
+    // Exclude files or directories from scanning
     def scanExcludes = config.scanExcludes ?: []
+
     def excludeArguments = scanExcludes.collect {
         "--exclude '${it}'"
     }.join('\n')
 
-    script{
-            sh """
-            mkdir -p '${reportDir}'
-            """
-            dependencyCheck(
-                    nvdCredentialsId: "nvd-api-key",
-                    additionalArguments: """
-                        --project "${projectName}"
-                        --scan "${scanPath}"
-                        --out "${reportDir}"
-                        --format XML
-                        --format HTML
-                        --prettyPrint
-                        --disableYarnAudit
-                        ${excludeArguments}
-                    """,
-                    odcInstallation: 'OWASP-Dependency-Check'
-                )
+    // Create report directory
+    sh """
+        mkdir -p '${reportDir}'
+    """
 
-               // Publish vulnerability results reports  
+    // Run OWASP Dependency-Check
+    dependencyCheck(
+        nvdCredentialsId: 'nvd-api-key',
+        additionalArguments: """
+            --project "${projectName}"
+            --scan "${scanPath}"
+            --out "${reportDir}"
+            --format XML
+            --format HTML
+            --prettyPrint
+            --disableYarnAudit
+            ${excludeArguments}
+        """,
+        odcInstallation: 'OWASP-Dependency-Check'
+    )
 
-             dependencyCheckPublisher(
-                    pattern: '**/dependency-check-report.xml',
-                    // failedTotalCritical: 0,
-                    // failedTotalHigh: 0 , 
-                    stopBuild: false  
-                )
-            // Archive reports
-            // archiveArtifacts(
-            //     artifacts: 'dependency-check-report/*',
-            //     allowEmptyArchive: false
-            // )
+    // Publish vulnerability results
+    dependencyCheckPublisher(
+        pattern: "${reportDir}/dependency-check-report.xml",
+        // failedTotalCritical: 0,
+        // failedTotalHigh: 0,
+        stopBuild: false
+    )
 
-        echo 'Dependency-Check completed!'
-    }
+    // Archive reports (optional)
+    // archiveArtifacts(
+    //     artifacts: "${reportDir}/*",
+    //     allowEmptyArchive: false
+    // )
+
+    echo 'Dependency-Check completed!'
 }
