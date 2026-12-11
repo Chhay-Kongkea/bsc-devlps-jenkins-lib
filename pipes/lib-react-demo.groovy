@@ -11,7 +11,6 @@ pipeline {
         FULL_IMAGE="${DH_IMAGE}:${TAG}"
     }
 
- 
     stages {
         stage('Git Checkout') {
             steps {
